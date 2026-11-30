@@ -209,7 +209,9 @@ const today = () => new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(new Da
 const unlocked = i => isPreview || dateOf(i) <= today();
 let opened = [];
 try { opened = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch(e){} };
+const save = () => { if(isPreview) return; try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch(e){} };
+/* La previsualización no guarda nada; y si quedó progreso de una prueba anterior en casillas aún bloqueadas, se descarta */
+if(!isPreview){ const clean = opened.filter(n => unlocked(n-1)); if(clean.length !== opened.length){ opened = clean; save(); } }
 const lockIcon = '<svg class="lock" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1"/><path d="M4 5.5V4a2 2 0 014 0v1.5"/></svg>';
 const dateLabel = i => { const [,m,d] = dateOf(i).split("-"); return Number(d) + " " + MONTHS[Number(m)-1]; };
 let lastFocus = null;
